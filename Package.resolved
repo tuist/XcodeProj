@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tadija/AEXML.git",
       "state" : {
-        "revision" : "dd9206de0717d658daec6a064992894fdab8ae17",
-        "version" : "4.7.3"
+        "revision" : "a9d755395a009f27fcb3b78461ecfc444787f019",
+        "version" : "4.8.0"
       }
     },
     {
