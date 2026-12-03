@@ -339,6 +339,7 @@ extension PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet {
     /// :nodoc:
     func isEqual(to rhs: PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet) -> Bool {
         if membershipExceptions != rhs.membershipExceptions { return false }
+        if platformFiltersByRelativePath != rhs.platformFiltersByRelativePath { return false }
         if buildPhaseReference != rhs.buildPhaseReference { return false }
         return super.isEqual(to: rhs)
     }
