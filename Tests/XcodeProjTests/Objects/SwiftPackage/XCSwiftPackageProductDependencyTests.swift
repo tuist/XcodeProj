@@ -42,6 +42,26 @@ final class XCSwiftPackageProductDependencyTests: XCTestCase {
         XCTAssertEqual(got.isPlugin, true)
     }
 
+    func test_plistValues_localPackage() throws {
+        // Given
+        let proj = PBXProj()
+        let package = XCLocalSwiftPackageReference(relativePath: "../local")
+        proj.add(object: package)
+        let subject = XCSwiftPackageProductDependency(productName: "product")
+        subject.packageReference = package.reference
+        proj.add(object: subject)
+
+        // When
+        let got = try subject.plistKeyAndValue(proj: proj, reference: "reference")
+
+        // Then
+        XCTAssertEqual(got.value, .dictionary([
+            "isa": "XCSwiftPackageProductDependency",
+            "productName": "product",
+            "package": .string(.init(package.reference.value, comment: "XCLocalSwiftPackageReference \"../local\"")),
+        ]))
+    }
+
     func test_plistValues() throws {
         // Given
         let proj = PBXProj()
