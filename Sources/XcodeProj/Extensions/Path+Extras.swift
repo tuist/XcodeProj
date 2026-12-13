@@ -65,7 +65,7 @@ extension Path {
 
         var commonComponents = 0
         for (index, component) in baseComponents.enumerated() {
-            if component != pathComponents[index] {
+            if index >= pathComponents.count || component != pathComponents[index] {
                 break
             }
             commonComponents += 1
