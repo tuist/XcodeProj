@@ -42,6 +42,7 @@ public extension XCScheme {
         public var preferredScreenCaptureFormat: ScreenCaptureFormat?
         public var userAttachmentLifetime: AttachmentLifetime?
         public var customLLDBInitFile: String?
+        public var shouldAutocreateTestPlan: Bool?
 
         // MARK: - Init
 
@@ -70,7 +71,8 @@ public extension XCScheme {
                     systemAttachmentLifetime: AttachmentLifetime? = nil,
                     preferredScreenCaptureFormat: ScreenCaptureFormat? = nil,
                     userAttachmentLifetime: AttachmentLifetime? = nil,
-                    customLLDBInitFile: String? = nil) {
+                    customLLDBInitFile: String? = nil,
+                    shouldAutocreateTestPlan: Bool? = nil) {
             self.buildConfiguration = buildConfiguration
             self.macroExpansion = macroExpansion
             self.testables = testables
@@ -95,6 +97,7 @@ public extension XCScheme {
             self.preferredScreenCaptureFormat = preferredScreenCaptureFormat
             self.userAttachmentLifetime = userAttachmentLifetime
             self.customLLDBInitFile = customLLDBInitFile
+            self.shouldAutocreateTestPlan = shouldAutocreateTestPlan
             super.init(preActions, postActions)
         }
 
@@ -149,6 +152,7 @@ public extension XCScheme {
             userAttachmentLifetime = element.attributes["userAttachmentLifetime"]
                 .flatMap(AttachmentLifetime.init(rawValue:))
             customLLDBInitFile = element.attributes["customLLDBInitFile"]
+            shouldAutocreateTestPlan = element.attributes["shouldAutocreateTestPlan"].map { $0 == "YES" }
             try super.init(element: element)
         }
 
@@ -199,6 +203,9 @@ public extension XCScheme {
             }
             if let customLLDBInitFile {
                 attributes["customLLDBInitFile"] = customLLDBInitFile
+            }
+            if let shouldAutocreateTestPlan {
+                attributes["shouldAutocreateTestPlan"] = shouldAutocreateTestPlan.xmlString
             }
 
             let element = AEXMLElement(name: "TestAction", value: nil, attributes: attributes)
@@ -273,7 +280,8 @@ public extension XCScheme {
                 preferredScreenCaptureFormat == rhs.preferredScreenCaptureFormat &&
                 userAttachmentLifetime == rhs.userAttachmentLifetime &&
                 codeCoverageTargets == rhs.codeCoverageTargets &&
-                customLLDBInitFile == rhs.customLLDBInitFile
+                customLLDBInitFile == rhs.customLLDBInitFile &&
+                shouldAutocreateTestPlan == rhs.shouldAutocreateTestPlan
         }
     }
 }
