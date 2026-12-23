@@ -101,6 +101,7 @@ import XcodeProjectFormat
             exceptions.compactMap { $0 as? PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet }.first
         )
         #expect(phaseException.membershipExceptions == ["Extra.framework"])
+        #expect(phaseException.platformFiltersByRelativePath == ["Extra.framework": ["ios", "tvos"]])
         #expect(phaseException.buildPhase is PBXCopyFilesBuildPhase)
     }
 
