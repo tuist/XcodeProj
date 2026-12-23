@@ -56,12 +56,15 @@ public extension XCScheme {
         public var useCustomWorkingDirectory: Bool
         public var ignoresPersistentStateOnLaunch: Bool
         public var debugDocumentVersioning: Bool
+        public var debugXPCServices: Bool
         public var debugServiceExtension: String
         public var allowLocationSimulation: Bool
         public var locationScenarioReference: LocationScenarioReference?
         public var enableGPUFrameCaptureMode: GPUFrameCaptureMode
         public var disableGPUValidationMode: Bool
         public var enableGPUShaderValidationMode: Bool
+        // Written as the `<MetalAPIValidationSettings>` child element; nil when the scheme has none.
+        public var enableMetalAPIValidation: Bool?
         public var showGraphicsOverview: Bool
         public var logGraphicsOverview: Bool
         public var enableAddressSanitizer: Bool
@@ -130,7 +133,9 @@ public extension XCScheme {
                     customLaunchCommand: String? = nil,
                     customLLDBInitFile: String? = nil,
                     appClipInvocationURLString: String? = nil,
-                    debugAsWhichUser: String? = nil) {
+                    debugAsWhichUser: String? = nil,
+                    debugXPCServices: Bool = true,
+                    enableMetalAPIValidation: Bool? = nil) {
             self.runnable = runnable
             self.macroExpansion = macroExpansion
             self.buildConfiguration = buildConfiguration
@@ -171,6 +176,8 @@ public extension XCScheme {
             self.customLLDBInitFile = customLLDBInitFile
             self.appClipInvocationURLString = appClipInvocationURLString
             self.debugAsWhichUser = debugAsWhichUser
+            self.debugXPCServices = debugXPCServices
+            self.enableMetalAPIValidation = enableMetalAPIValidation
             super.init(preActions, postActions)
         }
 
@@ -218,7 +225,9 @@ public extension XCScheme {
             customLaunchCommand: String? = nil,
             customLLDBInitFile: String? = nil,
             appClipInvocationURLString: String? = nil,
-            debugAsWhichUser: String? = nil
+            debugAsWhichUser: String? = nil,
+            debugXPCServices: Bool = true,
+            enableMetalAPIValidation: Bool? = nil
         ) {
             self.init(
                 runnable: pathRunnable,
@@ -262,7 +271,9 @@ public extension XCScheme {
                 customLaunchCommand: customLaunchCommand,
                 customLLDBInitFile: customLLDBInitFile,
                 appClipInvocationURLString: appClipInvocationURLString,
-                debugAsWhichUser: debugAsWhichUser
+                debugAsWhichUser: debugAsWhichUser,
+                debugXPCServices: debugXPCServices,
+                enableMetalAPIValidation: enableMetalAPIValidation
             )
         }
 
@@ -276,6 +287,7 @@ public extension XCScheme {
             useCustomWorkingDirectory = element.attributes["useCustomWorkingDirectory"] == "YES"
             ignoresPersistentStateOnLaunch = element.attributes["ignoresPersistentStateOnLaunch"] == "YES"
             debugDocumentVersioning = element.attributes["debugDocumentVersioning"].map { $0 == "YES" } ?? true
+            debugXPCServices = element.attributes["debugXPCServices"].map { $0 == "YES" } ?? true
             debugServiceExtension = element.attributes["debugServiceExtension"] ?? LaunchAction.defaultDebugServiceExtension
             allowLocationSimulation = element.attributes["allowLocationSimulation"].map { $0 == "YES" } ?? true
 
@@ -306,6 +318,7 @@ public extension XCScheme {
                 .flatMap { GPUFrameCaptureMode(rawValue: $0) } ?? LaunchAction.defaultGPUFrameCaptureMode
             disableGPUValidationMode = element.attributes["enableGPUValidationMode"] == gpuValidationModeDisableValue
             enableGPUShaderValidationMode = element.attributes["enableGPUShaderValidationMode"] == gpuShaderValidationModeEnableValue
+            enableMetalAPIValidation = element["MetalAPIValidationSettings"].attributes["isEnabled"].map { $0 == "Yes" || $0 == "YES" }
             showGraphicsOverview = element.attributes["showGraphicsOverview"] == "Yes"
             logGraphicsOverview = element.attributes["logGraphicsOverview"] == "Yes"
             enableAddressSanitizer = element.attributes["enableAddressSanitizer"] == "YES"
@@ -369,6 +382,9 @@ public extension XCScheme {
                 "allowLocationSimulation": allowLocationSimulation.xmlString,
             ]
 
+            if !debugXPCServices {
+                attributes["debugXPCServices"] = debugXPCServices.xmlString
+            }
             if let askForAppToLaunch {
                 attributes["askForAppToLaunch"] = askForAppToLaunch.xmlString
             }
@@ -488,6 +504,11 @@ public extension XCScheme {
                 }
             }
 
+            if let enableMetalAPIValidation {
+                element.addChild(name: "MetalAPIValidationSettings",
+                                 attributes: ["isEnabled": enableMetalAPIValidation ? "Yes" : "No"])
+            }
+
             return element
         }
 
@@ -507,12 +528,14 @@ public extension XCScheme {
                 useCustomWorkingDirectory == rhs.useCustomWorkingDirectory &&
                 ignoresPersistentStateOnLaunch == rhs.ignoresPersistentStateOnLaunch &&
                 debugDocumentVersioning == rhs.debugDocumentVersioning &&
+                debugXPCServices == rhs.debugXPCServices &&
                 debugServiceExtension == rhs.debugServiceExtension &&
                 allowLocationSimulation == rhs.allowLocationSimulation &&
                 locationScenarioReference == rhs.locationScenarioReference &&
                 enableGPUFrameCaptureMode == rhs.enableGPUFrameCaptureMode &&
                 disableGPUValidationMode == rhs.disableGPUValidationMode &&
                 enableGPUShaderValidationMode == rhs.enableGPUShaderValidationMode &&
+                enableMetalAPIValidation == rhs.enableMetalAPIValidation &&
                 showGraphicsOverview == rhs.showGraphicsOverview &&
                 logGraphicsOverview == rhs.logGraphicsOverview &&
                 enableAddressSanitizer == rhs.enableAddressSanitizer &&
