@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.17.9] - 2026-12-23
+### Details
+#### Miscellaneous Tasks
+- Run the Linux jobs on Ubuntu 24.04 by @ampagent
+- Update Tuist CLI to 4.220.3 by @ampagent
+
+## New Contributors
+* @ampagent made their first contribution
 ## [9.17.8] - 2026-11-04
 ### Details
 #### Bug Fixes
@@ -369,6 +377,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## New Contributors
 * @filipracki made their first contribution in [#834](https://github.com/tuist/XcodeProj/pull/834)
+[9.17.9]: https://github.com/tuist/XcodeProj/compare/9.17.8..9.17.9
 [9.17.8]: https://github.com/tuist/XcodeProj/compare/9.17.7..9.17.8
 [9.17.7]: https://github.com/tuist/XcodeProj/compare/9.17.6..9.17.7
 [9.17.6]: https://github.com/tuist/XcodeProj/compare/9.17.5..9.17.6
