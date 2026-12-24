@@ -57,8 +57,15 @@ public class XCSwiftPackageProductDependency: PBXContainerItem, PlistSerializabl
     func plistKeyAndValue(proj: PBXProj, reference: String) throws -> (key: CommentedString, value: PlistValue) {
         var dictionary = try super.plistValues(proj: proj, reference: reference)
         dictionary["isa"] = .string(CommentedString(XCSwiftPackageProductDependency.isa))
-        if let package {
-            dictionary["package"] = .string(.init(package.reference.value, comment: "XCRemoteSwiftPackageReference \"\(package.name ?? "")\""))
+        // The reference as it was read, whatever it refers to: `package` gives only a remote package, and a product of a
+        // local package (XCLocalSwiftPackageReference) would otherwise lose its package when the project is written.
+        if let packageReference {
+            let comment: String? = switch packageReference.getObject() as PBXObject? {
+            case let remote as XCRemoteSwiftPackageReference: "XCRemoteSwiftPackageReference \"\(remote.name ?? "")\""
+            case let local as XCLocalSwiftPackageReference: "XCLocalSwiftPackageReference \"\(local.relativePath)\""
+            default: nil
+            }
+            dictionary["package"] = .string(.init(packageReference.value, comment: comment))
         }
         if isPlugin {
             dictionary["productName"] = .string(.init("plugin:" + productName))
