@@ -22,4 +22,12 @@ final class PathExtrasTests: XCTestCase {
     func testThat_GivenPath_WhenRelativeToNotSuperseedingPath_ThenResultHasDoubleDot() {
         XCTAssertEqual(Path("some/dir/file.txt").relative(to: Path("anotherDir")), Path("../some/dir/file.txt"))
     }
+
+    func testThat_GivenAbsoluteSuperPath_WhenRelativeToAbsoluteSubPath_ThenResultIsDoubleDots() {
+        XCTAssertEqual(Path("/absolute").relative(to: Path("/absolute/dir/nested")), Path("../.."))
+    }
+
+    func testThat_GivenSuperPath_WhenRelativeToSubPath_ThenResultIsDoubleDots() {
+        XCTAssertEqual(Path("some").relative(to: Path("some/dir/nested")), Path("../.."))
+    }
 }
