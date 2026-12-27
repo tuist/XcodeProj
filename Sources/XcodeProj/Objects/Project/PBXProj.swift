@@ -205,10 +205,25 @@ public extension PBXProj {
     }
 
     /// Deletes an object from the project.
+    /// Deleting a target also deletes the synchronized group exception sets that belong to it.
     ///
     /// - Parameter object: object to be deleted.
     func delete(object: PBXObject) {
+        if object is PBXTarget {
+            deleteExceptionSets(targetReference: object.reference)
+        }
         objects.delete(reference: object.reference)
+    }
+
+    private func deleteExceptionSets(targetReference: PBXObjectReference) {
+        let exceptionSets = fileSystemSynchronizedBuildFileExceptionSets.filter { $0.targetReference == targetReference }
+        let references = Set(exceptionSets.references())
+        for group in fileSystemSynchronizedRootGroups {
+            group.exceptionsReferences?.removeAll { references.contains($0) }
+        }
+        for reference in references {
+            objects.delete(reference: reference)
+        }
     }
 
     /// Returns all the targets with the given name.
