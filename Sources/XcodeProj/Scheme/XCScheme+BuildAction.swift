@@ -109,6 +109,9 @@ public extension XCScheme {
         public var runPostActionsOnFailure: Bool?
         public var buildArchitectures: Architectures
 
+        /// Entries without a `BuildableReference`, such as test plans. They're written back as they were read.
+        private var otherEntries: [(offset: Int, element: AEXMLElement)] = []
+
         // MARK: - Init
 
         public init(buildActionEntries: [Entry] = [],
@@ -130,9 +133,12 @@ public extension XCScheme {
             parallelizeBuild = element.attributes["parallelizeBuildables"].map { $0 == "YES" } ?? true
             buildImplicitDependencies = element.attributes["buildImplicitDependencies"].map { $0 == "YES" } ?? true
             runPostActionsOnFailure = element.attributes["runPostActionsOnFailure"].map { $0 == "YES" }
-            buildActionEntries = try element["BuildActionEntries"]["BuildActionEntry"]
-                .all?
-                .map(Entry.init) ?? []
+            let entryElements = element["BuildActionEntries"]["BuildActionEntry"].all ?? []
+            buildActionEntries = try entryElements
+                .filter { $0["BuildableReference"].error == nil }
+                .map(Entry.init)
+            otherEntries = entryElements.enumerated()
+                .filter { $0.element["BuildableReference"].error != nil }
             buildArchitectures = element.attributes["buildArchitectures"].map { Architectures($0) } ?? .useTargetSettings
             try super.init(element: element)
         }
@@ -166,9 +172,13 @@ public extension XCScheme {
                                        value: nil,
                                        attributes: attributes)
             super.writeXML(parent: element)
+            var entryElements = buildActionEntries.map { $0.xmlElement() }
+            for other in otherEntries {
+                entryElements.insert(other.element, at: min(other.offset, entryElements.count))
+            }
             let entries = element.addChild(name: "BuildActionEntries")
-            for entry in buildActionEntries {
-                entries.addChild(entry.xmlElement())
+            for entryElement in entryElements {
+                entries.addChild(entryElement)
             }
             return element
         }
@@ -179,6 +189,7 @@ public extension XCScheme {
             guard let rhs = to as? BuildAction else { return false }
             return super.isEqual(to: to) &&
                 buildActionEntries == rhs.buildActionEntries &&
+                otherEntries.map(\.element.xmlCompact) == rhs.otherEntries.map(\.element.xmlCompact) &&
                 parallelizeBuild == rhs.parallelizeBuild &&
                 buildImplicitDependencies == rhs.buildImplicitDependencies &&
                 runPostActionsOnFailure == rhs.runPostActionsOnFailure &&

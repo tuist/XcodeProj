@@ -1,3 +1,4 @@
+import AEXML
 import Foundation
 import PathKit
 import XCTest
@@ -400,6 +401,46 @@ final class XCSchemeIntegrationTests: XCTestCase {
         let buildableXML = buildable.xmlElement()
         XCTAssertNotNil(buildableXML.attributes["BlueprintName"])
         XCTAssertNil(buildableXML.attributes["BlueprintIdentifier"])
+    }
+
+    func test_buildAction_keepsEntriesWithoutBuildableReference() throws {
+        // Given
+        let document = try AEXMLDocument(xml: """
+        <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+           <BuildActionEntries>
+              <BuildActionEntry buildForTesting="YES">
+                 <TestPlanReference reference="container:App.xctestplan">
+                 </TestPlanReference>
+              </BuildActionEntry>
+              <BuildActionEntry buildForRunning="YES">
+                 <BuildableReference BuildableIdentifier="primary" BuildableName="App.app" BlueprintName="App" ReferencedContainer="container:App.xcodeproj"></BuildableReference>
+              </BuildActionEntry>
+              <BuildActionEntry buildForTesting="YES">
+                 <AutocreatedTestPlanReference>
+                 </AutocreatedTestPlanReference>
+              </BuildActionEntry>
+           </BuildActionEntries>
+        </BuildAction>
+        """)
+
+        // When
+        let subject = try XCScheme.BuildAction(element: document.root)
+        let written = subject.xmlElement()
+
+        // Then
+        XCTAssertEqual(subject.buildActionEntries.count, 1)
+        let entries = written["BuildActionEntries"].children
+        XCTAssertEqual(entries.map { $0.children.first?.name }, ["TestPlanReference", "BuildableReference", "AutocreatedTestPlanReference"])
+        XCTAssertEqual(entries.first?.children.first?.attributes["reference"], "container:App.xctestplan")
+        XCTAssertEqual(try XCScheme.BuildAction(element: written), subject)
+        XCTAssertNotEqual(XCScheme.BuildAction(buildActionEntries: subject.buildActionEntries,
+                                               parallelizeBuild: true,
+                                               buildImplicitDependencies: true), subject)
+        let output = AEXMLDocument()
+        output.addChild(written)
+        let reread = try AEXMLDocument(xml: output.xmlXcodeFormat)
+        let texts = reread.root["BuildActionEntries"].children.compactMap { $0.children.first?.value }
+        XCTAssertEqual(texts.filter { !$0.isEmpty }, [])
     }
 
     func test_buildAction_runPostActionsOnFailure() throws {
