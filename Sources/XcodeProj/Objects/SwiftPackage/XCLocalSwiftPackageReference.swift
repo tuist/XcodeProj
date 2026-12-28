@@ -1,4 +1,5 @@
 import Foundation
+import PathKit
 
 /// This element is an abstract parent for specialized targets.
 public class XCLocalSwiftPackageReference: PBXContainerItem, PlistSerializable {
@@ -37,6 +38,12 @@ public class XCLocalSwiftPackageReference: PBXContainerItem, PlistSerializable {
     /// It returns the name of the package reference.
     public var name: String? {
         relativePath
+    }
+
+    /// The name `project.xcproj` uses to refer to the package: the last component of the path, without its path
+    /// extension (`Packages/My.Package` is `My`, and `..` stays `..`).
+    var xcprojName: String {
+        Path(relativePath).lastComponentWithoutExtension
     }
 
     func plistKeyAndValue(proj: PBXProj, reference: String) throws -> (key: CommentedString, value: PlistValue) {

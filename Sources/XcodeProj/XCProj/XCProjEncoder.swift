@@ -823,12 +823,17 @@ extension XCProjEncoder {
         }
     }
 
+    private func packageName(of product: XCSwiftPackageProductDependency) -> String? {
+        let local: XCLocalSwiftPackageReference? = product.packageReference?.getObject()
+        return local?.xcprojName ?? product.package?.name
+    }
+
     private func packageProductReference(
         _ product: XCSwiftPackageProductDependency
     ) -> XCSchema.SwiftPackageProductReference {
         XCSchema.SwiftPackageProductReference(
             objectID: objectID(for: product, required: false),
-            package: product.package?.name.map(XCSchema.SwiftPackageName.init(packageName:)),
+            package: packageName(of: product).map(XCSchema.SwiftPackageName.init(packageName:)),
             productName: product.productName,
             productType: product.isPlugin ? .buildToolPlugin : .other
         )

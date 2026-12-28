@@ -84,7 +84,7 @@ final class XCProjDecoder {
     private var phasesByKey: [PhaseKey: [PBXBuildPhase]] = [:]
 
     /// Swift package references keyed by the name the schema uses for them.
-    private var packagesByName: [String: XCRemoteSwiftPackageReference] = [:]
+    private var packagesByName: [String: PBXContainerItem] = [:]
 
     init(schema: XCSchema.Project, projectName: String) {
         self.schema = schema
@@ -588,6 +588,7 @@ extension XCProjDecoder {
                 )
                 add(reference)
                 references.append(reference)
+                packagesByName[reference.xcprojName] = reference
             case let .remote(remote):
                 let reference = XCRemoteSwiftPackageReference(
                     repositoryURL: remote.repositoryURL,
@@ -894,7 +895,7 @@ extension XCProjDecoder {
     private func makePackageProductDependency(
         _ reference: XCSchema.SwiftPackageProductReference
     ) throws -> XCSwiftPackageProductDependency {
-        let package: XCRemoteSwiftPackageReference? = try {
+        let package: PBXContainerItem? = try {
             guard let name = reference.package?.packageName else { return nil }
             guard let package = packagesByName[name] else {
                 throw XCProjError.unresolvedPackage(name)
@@ -903,9 +904,10 @@ extension XCProjDecoder {
         }()
         let dependency = XCSwiftPackageProductDependency(
             productName: reference.productName,
-            package: package,
             isPlugin: reference.productType == .buildToolPlugin
         )
+        // `package` is typed as a remote package, so a local one goes through the reference.
+        dependency.packageReference = package?.reference
         add(dependency)
         if let id = reference.objectID { dependency.reference.fix(id.rawValue) }
         return dependency

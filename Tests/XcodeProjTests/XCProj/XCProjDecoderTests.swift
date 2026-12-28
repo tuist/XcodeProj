@@ -221,6 +221,27 @@ import XcodeProjectFormat
         #expect(frameworks.files?.compactMap { $0.product?.productName } == ["Logging"])
     }
 
+    /// The names are the ones Xcode 27.3 writes when it converts a project with these paths.
+    @Test(arguments: [
+        ("Packages/Local", "Local"),
+        ("Packages/My.Package", "My"),
+        ("..", ".."),
+    ])
+    func productOfALocalPackage(path: String, name: String) throws {
+        let text = try String(contentsOf: everythingXCProjPath.url, encoding: .utf8)
+            .replacingOccurrences(of: "\"path\": \"Packages/Local\"", with: "\"path\": \"\(path)\"")
+            .replacingOccurrences(of: "\"package\": \"swift-log\"", with: "\"package\": \"\(name)\"")
+        let proj = try PBXProj(xcprojData: Data(text.utf8), projectName: "Everything")
+        let app = try #require(proj.nativeTargets.first { $0.name == "App" })
+        let product = try #require(app.packageProductDependencies?.first { $0.productName == "Logging" })
+        let package: XCLocalSwiftPackageReference? = product.packageReference?.getObject()
+        #expect(package?.relativePath == path)
+        #expect(product.package == nil)
+
+        let encoded = try String(decoding: proj.xcprojData(), as: UTF8.self)
+        #expect(encoded.contains("\"package\": \"\(name)\""))
+    }
+
     // MARK: - Build rules
 
     @Test func buildRules() throws {
