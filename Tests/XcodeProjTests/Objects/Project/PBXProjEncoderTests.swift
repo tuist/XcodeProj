@@ -317,6 +317,18 @@
             line = lines.validate(line: "/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */", after: line)
         }
 
+        func test_fileSystemSynchronizedBuildFileExceptionSets_when_targetIsDeleted() throws {
+            // Given
+            try loadSynchronizedRootGroups()
+            let exceptionSet = try XCTUnwrap(proj.fileSystemSynchronizedBuildFileExceptionSets.first)
+
+            // When
+            try proj.delete(object: XCTUnwrap(proj.targets(named: "SynchronizedRootGroups").first))
+
+            // Then
+            XCTAssertFalse(encodeProject().contains(exceptionSet.reference.value))
+        }
+
         // MARK: - File system synchronized group build phase membership exception set
 
         func test_fileSystemSynchronizedGroupBuildPhaseMembershipExceptionSets_when_projectWithFileSystemSynchronizedRootGroups() throws {
