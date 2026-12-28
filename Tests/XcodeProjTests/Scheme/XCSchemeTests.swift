@@ -199,6 +199,31 @@ final class XCSchemeIntegrationTests: XCTestCase {
         XCTAssertEqual(reference.parallelization, .none)
     }
 
+    func test_write_testableReferenceSkippedAndSelectedTests_withAnyTestSelectionWhitelist() {
+        for useTestSelectionWhitelist in [nil, false, true] {
+            // Given
+            let reference = XCScheme.TestableReference(
+                skipped: false,
+                buildableReference: XCScheme.BuildableReference(
+                    referencedContainer: "",
+                    blueprint: PBXObject(),
+                    buildableName: "",
+                    blueprintName: ""
+                ),
+                skippedTests: [.init(identifier: "foo")],
+                selectedTests: [.init(identifier: "bar")],
+                useTestSelectionWhitelist: useTestSelectionWhitelist
+            )
+
+            // When
+            let subject = reference.xmlElement()
+
+            // Then
+            XCTAssertEqual(subject["SkippedTests"]["Test"].attributes["Identifier"], "foo")
+            XCTAssertEqual(subject["SelectedTests"]["Test"].attributes["Identifier"], "bar")
+        }
+    }
+
     func test_write_testableReferenceSelectedTests() {
         // Given
         let reference = XCScheme.TestableReference(
