@@ -142,7 +142,8 @@ extension AEXMLElement {
             }
         }
 
-        if value == nil, children.isEmpty {
+        // A parsed element that was empty has "" as its value, not nil.
+        if value?.isEmpty ?? true, children.isEmpty {
             // close element
             xml += ">\n"
         } else {
