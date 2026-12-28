@@ -67,9 +67,6 @@ public extension XCScheme {
             guard let buildableName = element.attributes["BuildableName"] else {
                 throw XCSchemeError.missing(property: "BuildableName")
             }
-            guard let blueprintName = element.attributes["BlueprintName"] else {
-                throw XCSchemeError.missing(property: "BlueprintName")
-            }
             guard let referencedContainer = element.attributes["ReferencedContainer"] else {
                 throw XCSchemeError.missing(property: "ReferencedContainer")
             }
@@ -77,7 +74,8 @@ public extension XCScheme {
             let blueprintIdentifier = element.attributes["BlueprintIdentifier"]
             blueprint = blueprintIdentifier.map(Blueprint.string)
             self.buildableName = buildableName
-            self.blueprintName = blueprintName
+            // Some schemes have no BlueprintName, and Xcode accepts them.
+            blueprintName = element.attributes["BlueprintName"] ?? ""
             self.referencedContainer = referencedContainer
         }
 
@@ -85,9 +83,11 @@ public extension XCScheme {
             var attributes: [String: String] = [
                 "BuildableIdentifier": buildableIdentifier,
                 "BuildableName": buildableName,
-                "BlueprintName": blueprintName,
                 "ReferencedContainer": referencedContainer,
             ]
+            if !blueprintName.isEmpty {
+                attributes["BlueprintName"] = blueprintName
+            }
             if let blueprintIdentifier = blueprint?.string {
                 attributes["BlueprintIdentifier"] = blueprintIdentifier
             }
