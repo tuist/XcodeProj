@@ -94,6 +94,25 @@ final class XCSchemeIntegrationTests: XCTestCase {
                                         initModel: XCScheme.init(path:))
     }
 
+    func test_read_debugXPCServicesAndMetalAPIValidationScheme() throws {
+        let subject = try XCScheme(path: debugXPCServicesAndMetalAPIValidationSchemePath)
+
+        XCTAssertEqual(subject.launchAction?.debugXPCServices, false)
+        XCTAssertEqual(subject.launchAction?.enableMetalAPIValidation, false)
+    }
+
+    func test_read_write_debugXPCServicesAndMetalAPIValidationScheme_produces_no_diff() throws {
+        try testReadWriteProducesNoDiff(from: debugXPCServicesAndMetalAPIValidationSchemePath,
+                                        initModel: XCScheme.init(path:))
+    }
+
+    func test_write_launchAction_defaultDebugXPCServicesAndMetalAPIValidationAreOmitted() {
+        let element = XCScheme.LaunchAction(runnable: nil, buildConfiguration: "Debug").xmlElement()
+
+        XCTAssertNil(element.attributes["debugXPCServices"])
+        XCTAssertNotNil(element["MetalAPIValidationSettings"].error)
+    }
+
     func test_write_testableReferenceDefaultAttributesValuesAreOmitted() {
         let reference = XCScheme.TestableReference(
             skipped: false,
@@ -970,5 +989,10 @@ final class XCSchemeIntegrationTests: XCTestCase {
 
     private var debugAsRootSchemePath: Path {
         fixturesPath() + "Schemes/DebugAsRoot.xcscheme"
+    }
+
+    /// A scheme with XPC service debugging and Metal API validation turned off.
+    private var debugXPCServicesAndMetalAPIValidationSchemePath: Path {
+        fixturesPath() + "Schemes/DebugXPCServicesAndMetalAPIValidation.xcscheme"
     }
 }

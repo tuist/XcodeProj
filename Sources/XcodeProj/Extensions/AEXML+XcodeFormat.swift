@@ -58,6 +58,7 @@ let attributesOrder: [String: [String]] = [
         "customWorkingDirectory",
         "ignoresPersistentStateOnLaunch",
         "debugDocumentVersioning",
+        "debugXPCServices",
         "debugServiceExtension",
         "enableGPUFrameCaptureMode",
         "enableGPUValidationMode",
