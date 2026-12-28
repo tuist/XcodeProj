@@ -257,7 +257,7 @@ public extension XCScheme {
                 selectedLauncherIdentifier == rhs.selectedLauncherIdentifier &&
                 shouldUseLaunchSchemeArgsEnv == rhs.shouldUseLaunchSchemeArgsEnv &&
                 codeCoverageEnabled == rhs.codeCoverageEnabled &&
-                onlyGenerateCoverageForSpecifiedTargets == onlyGenerateCoverageForSpecifiedTargets &&
+                onlyGenerateCoverageForSpecifiedTargets == rhs.onlyGenerateCoverageForSpecifiedTargets &&
                 enableAddressSanitizer == rhs.enableAddressSanitizer &&
                 enableASanStackUseAfterReturn == rhs.enableASanStackUseAfterReturn &&
                 enableThreadSanitizer == rhs.enableThreadSanitizer &&

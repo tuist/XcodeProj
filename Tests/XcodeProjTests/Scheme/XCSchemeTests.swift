@@ -299,6 +299,15 @@ final class XCSchemeIntegrationTests: XCTestCase {
         XCTAssertEqual(subject, reconstructedSubject)
     }
 
+    func test_testAction_onlyGenerateCoverageForSpecifiedTargets_isComparedInEquality() {
+        // Given
+        let subject = XCScheme.TestAction(buildConfiguration: "Debug", macroExpansion: nil, onlyGenerateCoverageForSpecifiedTargets: true)
+        let other = XCScheme.TestAction(buildConfiguration: "Debug", macroExpansion: nil, onlyGenerateCoverageForSpecifiedTargets: false)
+
+        // Then
+        XCTAssertNotEqual(subject, other)
+    }
+
     func test_scheme_remoteRunnable() throws {
         // Given / When
         let subject = try XCScheme(path: watchAppSchemePath)
