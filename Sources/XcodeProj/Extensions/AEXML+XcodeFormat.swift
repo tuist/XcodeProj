@@ -124,7 +124,7 @@ extension AEXMLElement {
         func print(key: String, value: String) {
             xml += "\n"
             xml += indent(withDepth: parentsCount)
-            xml += "\(key) = \"\(value.xmlEscaped)\""
+            xml += "\(key) = \"\(value.xcodeFormatEscaped)\""
         }
 
         if !attributes.isEmpty {
@@ -156,7 +156,7 @@ extension AEXMLElement {
                 // insert string value and close element
                 xml += ">\n"
                 xml += indent(withDepth: parentsCount - 1)
-                xml += ">\n\(string.xmlEscaped)"
+                xml += ">\n\(string.xcodeFormatEscaped)"
             }
         }
 
@@ -188,5 +188,22 @@ extension AEXMLElement {
         }
 
         return indent
+    }
+}
+
+private extension String {
+    /// Returns `xmlEscaped` with U+FFFD replacing scalars forbidden in XML 1.0 even as character references:
+    /// C0 controls other than tab, line feed, and carriage return, plus U+FFFE and U+FFFF.
+    var xcodeFormatEscaped: String {
+        var scalars = String.UnicodeScalarView()
+        for scalar in xmlEscaped.unicodeScalars {
+            switch scalar {
+            case "\u{0}" ... "\u{8}", "\u{B}", "\u{C}", "\u{E}" ... "\u{1F}", "\u{FFFE}", "\u{FFFF}":
+                scalars.append("\u{FFFD}")
+            default:
+                scalars.append(scalar)
+            }
+        }
+        return String(scalars)
     }
 }
