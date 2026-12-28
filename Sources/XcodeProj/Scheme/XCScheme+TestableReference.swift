@@ -92,19 +92,17 @@ public extension XCScheme {
                 element.addChild(locationScenarioReference.xmlElement())
             }
 
-            if useTestSelectionWhitelist == true {
-                if !selectedTests.isEmpty {
-                    let selectedTestsElement = element.addChild(name: "SelectedTests")
-                    for selectedTest in selectedTests {
-                        selectedTestsElement.addChild(selectedTest.xmlElement())
-                    }
+            // Xcode respects both lists, whether or not `useTestSelectionWhitelist` is set.
+            if !skippedTests.isEmpty {
+                let skippedTestsElement = element.addChild(name: "SkippedTests")
+                for skippedTest in skippedTests {
+                    skippedTestsElement.addChild(skippedTest.xmlElement())
                 }
-            } else {
-                if !skippedTests.isEmpty {
-                    let skippedTestsElement = element.addChild(name: "SkippedTests")
-                    for skippedTest in skippedTests {
-                        skippedTestsElement.addChild(skippedTest.xmlElement())
-                    }
+            }
+            if !selectedTests.isEmpty {
+                let selectedTestsElement = element.addChild(name: "SelectedTests")
+                for selectedTest in selectedTests {
+                    selectedTestsElement.addChild(selectedTest.xmlElement())
                 }
             }
             return element
