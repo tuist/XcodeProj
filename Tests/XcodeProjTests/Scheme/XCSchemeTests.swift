@@ -29,6 +29,18 @@ final class XCSchemeIntegrationTests: XCTestCase {
         }
     }
 
+    func test_testAction_shouldAutocreateTestPlan_isKeptWhenWriting() throws {
+        // Given
+        let subject = try XCScheme(path: appClipScheme)
+
+        // When
+        let element = try XCTUnwrap(subject.testAction).xmlElement()
+
+        // Then
+        XCTAssertEqual(subject.testAction?.shouldAutocreateTestPlan, true)
+        XCTAssertEqual(element.attributes["shouldAutocreateTestPlan"], "YES")
+    }
+
     func test_read_runnableWithoutBuildableReferenceScheme() {
         let subject = try? XCScheme(path: runnableWithoutBuildableReferenceSchemePath)
 
