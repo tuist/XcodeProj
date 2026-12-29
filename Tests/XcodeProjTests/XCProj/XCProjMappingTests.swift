@@ -268,4 +268,27 @@ import XcodeProjectFormat
         #expect(XCSchema.ProductTypeID(productType: PBXProductType.none) == nil)
         #expect(XCSchema.ProductTypeID(productType: nil) == nil)
     }
+
+    /// A JSON project abbreviates `com.apple.product-type.` identifiers; each one
+    /// Xcode defines maps to its case and back.
+    @Test(arguments: [
+        "tv-broadcast-extension",
+        "pluginkit-plugin",
+        "spotlight-importer",
+        "kernel-extension",
+        "kernel-extension.iokit",
+        "bundle.external-test",
+        "in-app-purchase-content",
+        "objfile",
+        "tool.swiftpm-test-runner",
+        "application.java",
+        "tool.java",
+        "library.java.archive",
+    ])
+    func abbreviatedProductTypeMaps(abbreviated: String) throws {
+        let id = XCSchema.ProductTypeID(abbreviatedRepresentation: abbreviated)
+        let productType = try #require(PBXProductType(rawValue: id.productTypeID))
+        #expect(id.pbxProductType == productType)
+        #expect(XCSchema.ProductTypeID(productType: productType)?.abbreviatedRepresentation == abbreviated)
+    }
 }
