@@ -33,11 +33,24 @@ public enum PBXProductType: String, Decodable {
     case metalLibrary = "com.apple.product-type.metal-library"
     case driverExtension = "com.apple.product-type.driver-extension"
     case systemExtension = "com.apple.product-type.system-extension"
+    case tvBroadcastExtension = "com.apple.product-type.tv-broadcast-extension"
+    case pluginKitPlugin = "com.apple.product-type.pluginkit-plugin"
+    case spotlightImporter = "com.apple.product-type.spotlight-importer"
+    case kernelExtension = "com.apple.product-type.kernel-extension"
+    case ioKitKernelExtension = "com.apple.product-type.kernel-extension.iokit"
+    case externalTestBundle = "com.apple.product-type.bundle.external-test"
+    case inAppPurchaseContent = "com.apple.product-type.in-app-purchase-content"
+    case objectFile = "com.apple.product-type.objfile"
+    case swiftPMTestRunner = "com.apple.product-type.tool.swiftpm-test-runner"
+    case javaApplication = "com.apple.product-type.application.java"
+    case javaTool = "com.apple.product-type.tool.java"
+    case javaArchive = "com.apple.product-type.library.java.archive"
 
     /// Returns the file extension for the given product type.
     public var fileExtension: String? {
         switch self {
-        case .application, .watchApp, .watch2App, .watch2AppContainer, .messagesApplication, .onDemandInstallCapableApplication:
+        case .application, .watchApp, .watch2App, .watch2AppContainer, .messagesApplication, .onDemandInstallCapableApplication,
+             .javaApplication:
             "app"
         case .framework, .staticFramework:
             "framework"
@@ -50,10 +63,24 @@ public enum PBXProductType: String, Decodable {
         case .unitTestBundle, .uiTestBundle:
             "xctest"
         case .appExtension, .extensionKitExtension, .tvExtension, .watchExtension, .watch2Extension, .messagesExtension, .stickerPack, .xcodeExtension,
-             .intentsServiceExtension:
+             .intentsServiceExtension, .tvBroadcastExtension:
             "appex"
-        case .commandLineTool, .hostBuildTool:
+        case .commandLineTool, .hostBuildTool, .swiftPMTestRunner:
             nil
+        case .pluginKitPlugin:
+            "pluginkit"
+        case .spotlightImporter:
+            "mdimporter"
+        case .kernelExtension, .ioKitKernelExtension:
+            "kext"
+        case .externalTestBundle:
+            "externaltest"
+        case .inAppPurchaseContent:
+            nil
+        case .objectFile:
+            "o"
+        case .javaTool, .javaArchive:
+            "jar"
         case .xpcService:
             "xpc"
         case .ocUnitTestBundle:

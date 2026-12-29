@@ -111,4 +111,64 @@ final class PBXProductTypeTests: XCTestCase {
     func test_systemExtension_hasTheRightValue() {
         XCTAssertEqual(PBXProductType.systemExtension.rawValue, "com.apple.product-type.system-extension")
     }
+
+    func test_tvBroadcastExtension_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.tvBroadcastExtension.rawValue, "com.apple.product-type.tv-broadcast-extension")
+        XCTAssertEqual(PBXProductType.tvBroadcastExtension.fileExtension, "appex")
+    }
+
+    func test_pluginKitPlugin_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.pluginKitPlugin.rawValue, "com.apple.product-type.pluginkit-plugin")
+        XCTAssertEqual(PBXProductType.pluginKitPlugin.fileExtension, "pluginkit")
+    }
+
+    func test_spotlightImporter_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.spotlightImporter.rawValue, "com.apple.product-type.spotlight-importer")
+        XCTAssertEqual(PBXProductType.spotlightImporter.fileExtension, "mdimporter")
+    }
+
+    func test_kernelExtension_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.kernelExtension.rawValue, "com.apple.product-type.kernel-extension")
+        XCTAssertEqual(PBXProductType.kernelExtension.fileExtension, "kext")
+    }
+
+    func test_ioKitKernelExtension_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.ioKitKernelExtension.rawValue, "com.apple.product-type.kernel-extension.iokit")
+        XCTAssertEqual(PBXProductType.ioKitKernelExtension.fileExtension, "kext")
+    }
+
+    func test_externalTestBundle_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.externalTestBundle.rawValue, "com.apple.product-type.bundle.external-test")
+        XCTAssertEqual(PBXProductType.externalTestBundle.fileExtension, "externaltest")
+    }
+
+    func test_inAppPurchaseContent_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.inAppPurchaseContent.rawValue, "com.apple.product-type.in-app-purchase-content")
+        XCTAssertNil(PBXProductType.inAppPurchaseContent.fileExtension)
+    }
+
+    func test_objectFile_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.objectFile.rawValue, "com.apple.product-type.objfile")
+        XCTAssertEqual(PBXProductType.objectFile.fileExtension, "o")
+    }
+
+    func test_swiftPMTestRunner_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.swiftPMTestRunner.rawValue, "com.apple.product-type.tool.swiftpm-test-runner")
+        XCTAssertNil(PBXProductType.swiftPMTestRunner.fileExtension)
+    }
+
+    func test_javaApplication_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.javaApplication.rawValue, "com.apple.product-type.application.java")
+        XCTAssertEqual(PBXProductType.javaApplication.fileExtension, "app")
+    }
+
+    func test_javaTool_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.javaTool.rawValue, "com.apple.product-type.tool.java")
+        XCTAssertEqual(PBXProductType.javaTool.fileExtension, "jar")
+    }
+
+    func test_javaArchive_hasTheRightValue() {
+        XCTAssertEqual(PBXProductType.javaArchive.rawValue, "com.apple.product-type.library.java.archive")
+        XCTAssertEqual(PBXProductType.javaArchive.fileExtension, "jar")
+    }
 }
