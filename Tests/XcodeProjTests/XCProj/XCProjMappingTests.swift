@@ -212,6 +212,14 @@ import XcodeProjectFormat
         }
     }
 
+    /// CocoaPods spells out the default header role, which neither Xcode nor the JSON schema does.
+    @Test func buildFileAttributesAcceptProjectHeaders() throws {
+        let attributes = try BuildFileAttributesMapping.attributes(from: ["Project"])
+        #expect(attributes.headerRole == nil)
+        #expect(try attributes == BuildFileAttributesMapping.attributes(from: []))
+        #expect(try BuildFileAttributesMapping.tokens(from: attributes) == [])
+    }
+
     @Test func buildFileAttributesRejectAttributesWithNoPBXSpelling() {
         let attributes = XCSchema.BuildFileAttributes(
             headerRole: nil,
