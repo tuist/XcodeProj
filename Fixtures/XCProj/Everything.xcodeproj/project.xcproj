@@ -115,6 +115,9 @@
           "inclusions": [
             "Extra.framework",
           ],
+          "platforms": {
+            "Extra.framework": [ "ios", "tvos" ],
+          },
         },
       ],
     },

@@ -542,7 +542,7 @@ extension XCProjEncoder {
                     sense: .inclusions,
                     membershipExceptions: exception.membershipExceptions,
                     attributesByRelativePath: exception.attributesByRelativePath,
-                    platformFiltersByRelativePath: nil
+                    platformFiltersByRelativePath: exception.platformFiltersByRelativePath
                 )
             ))
 

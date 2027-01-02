@@ -337,6 +337,11 @@
             line = lines.validate(line: "membershipExceptions = (", after: line)
             line = lines.validate(line: "XPCService.xpc,", after: line)
             line = lines.validate(line: ");", after: line)
+            line = lines.validate(line: "platformFiltersByRelativePath = {", onLineAfter: line)
+            line = lines.validate(line: "XPCService.xpc = (", onLineAfter: line)
+            line = lines.validate(line: "macos,", onLineAfter: line)
+            line = lines.validate(line: ");", onLineAfter: line)
+            line = lines.validate(line: "};", onLineAfter: line)
             line = lines.validate(line: "};", after: line)
             line = lines.validate(line: "/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */", after: line)
         }

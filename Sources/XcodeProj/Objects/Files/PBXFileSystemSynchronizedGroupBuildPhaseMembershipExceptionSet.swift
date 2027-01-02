@@ -21,6 +21,9 @@ public class PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet: PBX
     /// For example `RemoveHeadersOnCopy` and  `CodeSignOnCopy`.
     public var attributesByRelativePath: [String: [String]]?
 
+    /// Platform filters for members of this build phase, keyed by path relative to the synchronized root.
+    public var platformFiltersByRelativePath: [String: [String]]?
+
     var buildPhaseReference: PBXObjectReference
 
     // MARK: - Init
@@ -28,11 +31,13 @@ public class PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet: PBX
     public init(
         buildPhase: PBXBuildPhase,
         membershipExceptions: [String]?,
-        attributesByRelativePath: [String: [String]]?
+        attributesByRelativePath: [String: [String]]?,
+        platformFiltersByRelativePath: [String: [String]]? = nil
     ) {
         buildPhaseReference = buildPhase.reference
         self.membershipExceptions = membershipExceptions
         self.attributesByRelativePath = attributesByRelativePath
+        self.platformFiltersByRelativePath = platformFiltersByRelativePath
         super.init()
     }
 
@@ -42,6 +47,7 @@ public class PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet: PBX
         case buildPhase
         case membershipExceptions
         case attributesByRelativePath
+        case platformFiltersByRelativePath
     }
 
     public required init(from decoder: Decoder) throws {
@@ -52,6 +58,7 @@ public class PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet: PBX
         self.buildPhaseReference = referenceRepository.getOrCreate(reference: buildPhaseReference, objects: objects)
         membershipExceptions = try container.decodeIfPresent(.membershipExceptions)
         attributesByRelativePath = try container.decodeIfPresent(.attributesByRelativePath)
+        platformFiltersByRelativePath = try container.decodeIfPresent(.platformFiltersByRelativePath)
         try super.init(from: decoder)
     }
 
@@ -76,6 +83,12 @@ public class PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet: PBX
             dictionary["attributesByRelativePath"] = .dictionary(Dictionary(uniqueKeysWithValues: attributesByRelativePath.map { key, value in
                 (CommentedString(key), .array(value.map { .string(CommentedString($0)) }))
             }))
+        }
+        if let platformFiltersByRelativePath {
+            let entries = platformFiltersByRelativePath.map { path, filters in
+                (CommentedString(path), PlistValue.array(filters.map { .string(CommentedString($0)) }))
+            }
+            dictionary["platformFiltersByRelativePath"] = .dictionary(Dictionary(uniqueKeysWithValues: entries))
         }
         dictionary["buildPhase"] = .string(CommentedString(buildPhase.reference.value, comment: buildPhase.name() ?? "CopyFiles"))
         return (key: CommentedString(reference, comment: "PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet"), value: .dictionary(dictionary))

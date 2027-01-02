@@ -44,6 +44,11 @@
 			membershipExceptions = (
 				XPCService.xpc,
 			);
+			platformFiltersByRelativePath = {
+				XPCService.xpc = (
+					macos,
+				);
+			};
 		};
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 

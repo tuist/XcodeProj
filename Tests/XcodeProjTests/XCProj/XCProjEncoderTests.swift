@@ -33,6 +33,9 @@ import XcodeProjectFormat
         let originalFolders = try #require(original.rootObject?.targets.first?.fileSystemSynchronizedGroups)
         let convertedFolders = try #require(converted.rootObject?.targets.first?.fileSystemSynchronizedGroups)
         #expect(originalFolders.map(\.path) == convertedFolders.map(\.path))
+
+        let phaseException = try #require(converted.fileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet.first)
+        #expect(phaseException.platformFiltersByRelativePath == ["XPCService.xpc": ["macos"]])
     }
 
     @Test func convertProjectWithBuildConfigurationFilesInSynchronizedGroup() throws {
